@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speak & Spark — Interactive English Speaking Studio (Grade VIII / Fase D)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.08) 0%, transparent 28%),
+        radial-gradient(circle at 88% 72%, rgba(244, 63, 94, 0.08) 0%, transparent 30%),
+        radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 22px 22px;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Clean Panel Switching */
+    .menu-panel {
+      display: none;
+    }
+    .menu-panel.active {
+      display: block;
+      animation: panelPop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes panelPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Hide Scrollbar on Mobile Nav */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Floating Spark Animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(3deg); }
+    }
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    /* Soundwave Animation */
+    @keyframes soundWave {
+      0%, 100% { height: 6px; }
+      50% { height: 24px; }
+    }
+    .wave-bar {
+      animation: soundWave 0.75s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.12s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.24s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.36s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.18s; }
+
+    /* Recording Pulse */
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.65); }
+      70% { box-shadow: 0 0 0 14px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+    .mic-recording {
+      animation: micPulse 1.3s infinite;
+    }
+
+    /* Audio Speaker Bounce */
+    @keyframes speakerBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+    .audio-playing {
+      animation: speakerBounce 0.55s ease-in-out infinite;
+      background-color: #facc15 !important;
+      color: #0f172a !important;
+    }
+
+    /* Bilingual Toggle */
+    body.en-only .bilingual-id {
+      display: none !important;
+    }
+
+    /* Confetti */
+    @keyframes confettiDrop {
+      0% { transform: translateY(-15px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-bit {
+      position: fixed;
+      top: -10px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiDrop 2.4s linear forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Confetti Layer -->
+  <div id="confettiLayer"></div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 hidden bg-slate-900 text-white border-2 border-amber-400 px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold sm:max-w-sm"></div>
+
+  <!-- =========================================================
+       STICKY VIBRANT HEADER & 5-MENU NAVIGATION
+  ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/90 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Brand Identity: Speak & Spark -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-rose-500 flex items-center justify-center shadow-md border-2 border-amber-300 shrink-0">
+            <svg class="w-6 h-6 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-display font-bold text-lg sm:text-2xl bg-gradient-to-r from-indigo-700 via-violet-600 to-rose-600 bg-clip-text text-transparent leading-tight">
+                Speak &amp; Spark
+              </span>
+              <span class="bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+                Grade VIII / Fase D
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">
+              Describing People &amp; Things • Interactive Speaking Studio
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Spark Points + Bilingual Switch -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="hidden sm:flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full">
+            <span class="text-sm">⚡</span>
+            <span class="text-xs font-extrabold text-amber-900"><span id="headerSparkCount">0</span>/4 Sparks</span>
+          </div>
+
+          <button id="langToggleBtn" onclick="toggleLanguageMode()" class="flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 px-3.5 py-2 rounded-full text-xs font-extrabold transition shadow-xs">
+            <span>🌐</span>
+            <span id="langToggleLabel">EN + ID</span>
+            <span id="langStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5-Menu Navigation Pills -->
+      <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 pb-1" aria-label="Main Learning Menus">
+        <button onclick="switchMenu('menu-start')" data-menu="menu-start" class="nav-pill active flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm">
+          <span>🚀</span> Start &amp; Objectives
+        </button>
+        <button onclick="switchMenu('menu-intro')" data-menu="menu-intro" class="nav-pill flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <span>🎬</span> Introduction
+        </button>
+        <button onclick="switchMenu('menu-study')" data-menu="menu-study" class="nav-pill flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <span>🎨</span> Study Hub
+        </button>
+        <button onclick="switchMenu('menu-practice')" data-menu="menu-practice" class="nav-pill flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <span>⚡</span> Practice &amp; Arena
+        </button>
+        <button onclick="switchMenu('menu-feedback')" data-menu="menu-feedback" class="nav-pill flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <span>🏆</span> Feedback
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN WORKSPACE
+  ========================================================= -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- =========================================================
+         MENU 1: START & OBJECTIVES (ASYMMETRIC HERO + 3-STEP ROADMAP)
+    ========================================================= -->
+    <section id="menu-start" class="menu-panel active space-y-7">
+      <!-- Asymmetric Diagonal Gradient Hero -->
+      <div class="relative rounded-[2rem] bg-gradient-to-br from-indigo-700 via-violet-700 to-rose-600 text-white p-6 sm:p-10 shadow-xl overflow-hidden border-2 border-indigo-400/40">
+        <!-- Decorative Blobs -->
+        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-amber-300/20 blur-2xl pointer-events-none"></div>
+        <div class="absolute left-1/3 -bottom-16 w-64 h-64 rounded-full bg-cyan-400/20 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Left 8 Cols: Curriculum & Title -->
+          <div class="lg:col-span-8 space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="bg-amber-300 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-xs">
+                🎓 Grade VIII SMP/MTs
+              </span>
+              <span class="bg-white/15 backdrop-blur-xs border border-white/30 text-white text-xs font-bold px-3.5 py-1.5 rounded-full">
+                📘 Fase D • Kurikulum Merdeka
+              </span>
+              <span class="bg-emerald-400/20 border border-emerald-300/50 text-emerald-100 text-xs font-bold px-3.5 py-1.5 rounded-full">
+                🗣️ Interactive Speaking
+              </span>
+            </div>
+
+            <p class="text-amber-200 text-xs sm:text-sm font-extrabold uppercase tracking-widest">
+              Welcome to Speak &amp; Spark Studio
+            </p>
+            <h1 class="font-display text-3xl sm:text-5xl font-bold leading-tight">
+              Describing People <span class="text-amber-300">&amp;</span> Things
+            </h1>
+            <p class="text-indigo-100 text-sm sm:text-base max-w-2xl leading-relaxed">
+              Spark your confidence in spoken English! Learn expressive vocabulary, master simple sentence builders, and complete real-life speaking missions without reading a script.
+              <span class="bilingual-id block text-amber-200/95 text-xs sm:text-sm mt-1.5 font-medium">
+                Bangun rasa percaya dirimu berbicara bahasa Inggris! Pelajari kosakata, kuasai pola kalimat, dan selesaikan misi speaking interaktif tanpa membaca teks penuh.
+              </span>
+            </p>
+          </div>
+
+          <!-- Right 4 Cols: Floating Visual Emblem -->
+          <div class="lg:col-span-4 flex justify-center">
+            <div class="animate-float bg-white/15 backdrop-blur-md border-2 border-white/30 rounded-3xl p-5 text-center max-w-[240px] shadow-2xl">
+              <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-tr from-amber-300 to-yellow-200 text-slate-950 flex items-center justify-center text-4xl shadow-lg mb-3">
+                ⚡
+              </div>
+              <p class="font-display font-bold text-lg text-white">Speak &amp; Spark</p>
+              <p class="text-xs text-indigo-100 mt-0.5">4 Live Speaking Missions</p>
+              <div class="mt-3 flex justify-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold">🧑 People</span>
+                <span class="px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold">🎒 Things</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Horizontal 3-Step Learning Objectives Roadmap -->
+      <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-md border border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+          <div>
+            <span class="inline-block bg-indigo-100 text-indigo-800 text-xs font-extrabold px-3 py-1 rounded-full mb-1.5">
+              🎯 CAPAIAN PEMBELAJARAN FASE D
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+              Today's Learning Objectives
+              <span class="bilingual-id text-base sm:text-lg font-normal text-slate-500">/ Tujuan Pembelajaran</span>
+            </h2>
+          </div>
+          <span class="text-xs font-semibold text-slate-400">3 Core Speaking Targets</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Step 1 -->
+          <div class="relative rounded-3xl p-5 bg-gradient-to-b from-sky-50 to-white border-2 border-sky-200">
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-10 h-10 rounded-2xl bg-sky-600 text-white font-display font-bold text-lg flex items-center justify-center shadow-xs">01</span>
+              <span class="text-2xl">🔊</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900 mb-1.5">Master Descriptive Words</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Identify and pronounce English vocabulary for people's appearance and objects' colors, materials, and parts.
+            </p>
+            <p class="bilingual-id text-xs text-sky-900 bg-sky-100/70 p-2.5 rounded-xl mt-3">
+              Mengidentifikasi &amp; melafalkan kosakata ciri fisik orang serta warna, bahan, dan bagian benda.
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="relative rounded-3xl p-5 bg-gradient-to-b from-violet-50 to-white border-2 border-violet-200">
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-10 h-10 rounded-2xl bg-violet-600 text-white font-display font-bold text-lg flex items-center justify-center shadow-xs">02</span>
+              <span class="text-2xl">🧩</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900 mb-1.5">Combine Sentence Patterns</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Build clear spoken sentences using <strong>is / are</strong>, <strong>has / have</strong>, <strong>is wearing</strong>, and <strong>is made of</strong>.
+            </p>
+            <p class="bilingual-id text-xs text-violet-900 bg-violet-100/70 p-2.5 rounded-xl mt-3">
+              Menyusun kalimat deskriptif lisan menggunakan pola <strong>is, has, is wearing,</strong> dan <strong>is made of</strong>.
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="relative rounded-3xl p-5 bg-gradient-to-b from-rose-50 to-white border-2 border-rose-200">
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-10 h-10 rounded-2xl bg-rose-500 text-white font-display font-bold text-lg flex items-center justify-center shadow-xs">03</span>
+              <span class="text-2xl">🎙️</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900 mb-1.5">Speak in Live Missions</h3>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Describe people and objects orally using visual keyword cues (without full scripts) across 4 interactive challenges.
+            </p>
+            <p class="bilingual-id text-xs text-rose-900 bg-rose-100/70 p-2.5 rounded-xl mt-3">
+              Mendeskripsikan orang &amp; benda secara lisan berbantuan kata kunci visual dalam 4 misi interaktif.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-7 flex justify-end">
+          <button onclick="switchMenu('menu-intro')" class="w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-extrabold px-7 py-4 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 text-sm sm:text-base">
+            <span>Next: Introduction &amp; Video</span>
+            <span class="bilingual-id text-indigo-200 text-xs">(Pengenalan Materi)</span>
+            <span>➔</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MENU 2: INTRODUCTION (CONCEPT + CINEMA THEATER — NO QUIZ!)
+    ========================================================= -->
+    <section id="menu-intro" class="menu-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left 5 Cols: Interactive Concept & Pillar Switcher -->
+        <div class="lg:col-span-5 bg-white rounded-[2rem] p-6 sm:p-7 shadow-md border border-slate-200 flex flex-col justify-between">
+          <div>
+            <span class="inline-block bg-cyan-100 text-cyan-900 text-xs font-extrabold px-3 py-1 rounded-full mb-2">
+              💡 CONCEPT &amp; SOCIAL FUNCTION
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-3">
+              Describing People &amp; Things
+              <span class="bilingual-id block text-sm font-normal text-slate-500 mt-0.5">Pengertian &amp; Fungsi Sosial</span>
+            </h2>
+
+            <p class="text-sm text-slate-700 leading-relaxed mb-3">
+              <strong>Describing people and things</strong> means giving clear, specific details about someone's appearance or an object's features so listeners can <strong>recognize, imagine, or identify</strong> them accurately.
+            </p>
+            <p class="bilingual-id text-xs text-cyan-950 bg-cyan-50 border border-cyan-200 p-3.5 rounded-2xl leading-relaxed mb-5">
+              <strong>Pengertian:</strong> Mendeskripsikan orang dan benda adalah cara menyampaikan ciri-ciri khusus seseorang (fisik &amp; pakaian) atau benda (warna, bahan, &amp; bagian khusus) agar pendengar dapat mengenali atau membayangkannya dengan jelas.
+            </p>
+
+            <!-- Interactive Pillar Switcher (People vs Things) -->
+            <div class="bg-slate-100 p-1.5 rounded-2xl grid grid-cols-2 gap-1.5 mb-3">
+              <button id="pillarPeopleBtn" onclick="switchIntroPillar('people')" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition">
+                🧑 Describing People
+              </button>
+              <button id="pillarThingsBtn" onclick="switchIntroPillar('things')" class="py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                🎒 Describing Things
+              </button>
+            </div>
+
+            <div id="pillarPeoplePanel" class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 text-xs sm:text-sm space-y-1.5">
+              <p class="font-bold text-indigo-950">What do we describe about a person?</p>
+              <ul class="list-disc list-inside text-slate-700 space-y-1">
+                <li><strong>Age &amp; Build:</strong> young man, teenage girl, slim, tall</li>
+                <li><strong>Hair &amp; Face:</strong> curly hair, braided hair, freckles, mustache</li>
+                <li><strong>Outfit &amp; Accessories:</strong> yellow hoodie, striped shirt, round glasses</li>
+              </ul>
+            </div>
+
+            <div id="pillarThingsPanel" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 text-xs sm:text-sm space-y-1.5">
+              <p class="font-bold text-emerald-950">What do we describe about an object?</p>
+              <ul class="list-disc list-inside text-slate-700 space-y-1">
+                <li><strong>Shape &amp; Size:</strong> round, rectangular, medium, compact</li>
+                <li><strong>Color &amp; Material:</strong> navy blue, made of canvas, silicone strap</li>
+                <li><strong>Special Features:</strong> front pocket, star keychain, digital screen</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 7 Cols: Dark Cinema Theater Video Player -->
+        <div class="lg:col-span-7 bg-slate-900 text-white rounded-[2rem] p-6 sm:p-7 shadow-xl border-2 border-slate-800 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="bg-rose-500 text-white text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
+                  🎬 Video Showcase
+                </span>
+                <h3 class="font-display text-xl sm:text-2xl font-bold text-white mt-2">
+                  Watch Real Examples in Action
+                </h3>
+              </div>
+              <a href="https://youtu.be/G5yIwmjtavA?si=y7MdsWlpraT3lr4w" target="_blank" rel="noopener noreferrer" class="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-md">
+                <span>▶</span> Open on YouTube
+              </a>
+            </div>
+
+            <div class="aspect-video w-full rounded-2xl overflow-hidden bg-black border-2 border-slate-700 shadow-2xl">
+              <iframe
+                class="w-full h-full"
+                src="https://www.youtube-nocookie.com/embed/G5yIwmjtavA?rel=0"
+                title="Describing People and Things Learning Video"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+              </iframe>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400">
+            <span>Ready to learn the core vocabulary &amp; sentence patterns?</span>
+            <span class="text-amber-300 font-bold">Proceed straight to Study Hub →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Action -->
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="switchMenu('menu-start')" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-5 py-3 rounded-2xl transition text-sm">
+          ← Back
+        </button>
+        <button onclick="switchMenu('menu-study')" class="bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-extrabold px-6 py-3.5 rounded-2xl shadow-md transition flex items-center gap-2 text-sm sm:text-base">
+          <span>Next: Study Hub</span>
+          <span class="bilingual-id text-fuchsia-200 text-xs">(Materi Inti)</span>
+          <span>➔</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MENU 3: STUDY HUB (VOCABULARY [10] + LANGUAGE FOCUS + EXAMPLES)
+    ========================================================= -->
+    <section id="menu-study" class="menu-panel space-y-7">
+      <!-- Banner Strip -->
+      <div class="rounded-3xl bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 text-white p-5 sm:p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="bg-white/20 text-white text-[11px] font-extrabold px-3 py-1 rounded-full uppercase">🎨 Core Material Studio</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold mt-1.5">Study Hub: Words, Patterns &amp; Models</h2>
+          <p class="text-xs sm:text-sm text-purple-100 mt-0.5">
+            Tap any 🔊 speaker icon to practice English pronunciation before entering the Speaking Arena!
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="#vocabSection" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl transition">1. Vocabulary (10)</a>
+          <a href="#patternSection" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl transition">2. Language Focus</a>
+          <a href="#exampleSection" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl transition">3. Examples</a>
+        </div>
+      </div>
+
+      <!-- 1. VOCABULARY CORNER (10 INTERACTIVE AUDIO CARDS) -->
+      <div id="vocabSection" class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-md border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="inline-block bg-purple-100 text-purple-800 text-xs font-extrabold px-3 py-1 rounded-full mb-1">🔤 10 ESSENTIAL WORDS</span>
+            <h3 class="font-display text-2xl font-bold text-slate-900">
+              Vocabulary Corner <span class="bilingual-id text-base font-normal text-slate-500">/ Pojok Kosakata</span>
+            </h3>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+            <button onclick="filterVocab('all', this)" class="vocab-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-purple-600 text-white transition">All (10)</button>
+            <button onclick="filterVocab('people', this)" class="vocab-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">🧑 People (5)</button>
+            <button onclick="filterVocab('things', this)" class="vocab-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">🎒 Things (5)</button>
+          </div>
+        </div>
+
+        <div id="vocabGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- 2. LANGUAGE FOCUS (COLOR-CODED FORMULA STRIPS) -->
+      <div id="patternSection" class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-md border border-slate-200">
+        <span class="inline-block bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full mb-1">🧩 SENTENCE BUILDERS</span>
+        <h3 class="font-display text-2xl font-bold text-slate-900 mb-4">
+          Language Focus <span class="bilingual-id text-base font-normal text-slate-500">/ Pola Kalimat</span>
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- People Strip -->
+          <div class="rounded-3xl p-5 bg-indigo-50/60 border-2 border-indigo-200 space-y-3">
+            <h4 class="font-display font-bold text-lg text-indigo-950 flex items-center gap-2">
+              <span>🧑</span> Describing People Formulas
+            </h4>
+            <div class="bg-white p-3.5 rounded-2xl border border-indigo-100 flex items-center justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-xs font-bold">He / She is</span>
+                <span class="text-xs font-semibold text-slate-500 ml-1">+ age / build</span>
+                <p class="text-sm font-bold text-slate-800 mt-1">"He <strong>is</strong> a slim young man."</p>
+              </div>
+              <button onclick="speakText('He is a slim young man.', this)" class="w-9 h-9 rounded-full bg-indigo-100 hover:bg-indigo-200 text-indigo-800 flex items-center justify-center shrink-0 transition">🔊</button>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-indigo-100 flex items-center justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-violet-600 text-white text-xs font-bold">He / She has</span>
+                <span class="text-xs font-semibold text-slate-500 ml-1">+ hair / face</span>
+                <p class="text-sm font-bold text-slate-800 mt-1">"She <strong>has</strong> long braided hair and freckles."</p>
+              </div>
+              <button onclick="speakText('She has long braided hair and freckles.', this)" class="w-9 h-9 rounded-full bg-violet-100 hover:bg-violet-200 text-violet-800 flex items-center justify-center shrink-0 transition">🔊</button>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-indigo-100 flex items-center justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-rose-500 text-white text-xs font-bold">He / She is wearing</span>
+                <span class="text-xs font-semibold text-slate-500 ml-1">+ clothes</span>
+                <p class="text-sm font-bold text-slate-800 mt-1">"He <strong>is wearing</strong> a yellow hoodie."</p>
+              </div>
+              <button onclick="speakText('He is wearing a yellow hoodie.', this)" class="w-9 h-9 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-800 flex items-center justify-center shrink-0 transition">🔊</button>
+            </div>
+          </div>
+
+          <!-- Things Strip -->
+          <div class="rounded-3xl p-5 bg-emerald-50/60 border-2 border-emerald-200 space-y-3">
+            <h4 class="font-display font-bold text-lg text-emerald-950 flex items-center gap-2">
+              <span>🎒</span> Describing Things Formulas
+            </h4>
+            <div class="bg-white p-3.5 rounded-2xl border border-emerald-100 flex items-center justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-bold">It is</span>
+                <span class="text-xs font-semibold text-slate-500 ml-1">+ color / shape / object</span>
+                <p class="text-sm font-bold text-slate-800 mt-1">"It <strong>is</strong> a navy blue backpack."</p>
+              </div>
+              <button onclick="speakText('It is a navy blue backpack.', this)" class="w-9 h-9 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 flex items-center justify-center shrink-0 transition">🔊</button>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-emerald-100 flex items-center justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-teal-600 text-white text-xs font-bold">It is made of</span>
+                <span class="text-xs font-semibold text-slate-500 ml-1">+ material</span>
+                <p class="text-sm font-bold text-slate-800 mt-1">"It <strong>is made of</strong> strong canvas."</p>
+              </div>
+              <button onclick="speakText('It is made of strong canvas.', this)" class="w-9 h-9 rounded-full bg-teal-100 hover:bg-teal-200 text-teal-800 flex items-center justify-center shrink-0 transition">🔊</button>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-emerald-100 flex items-center justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-xs font-bold">It has</span>
+                <span class="text-xs font-semibold text-slate-500 ml-1">+ parts / special details</span>
+                <p class="text-sm font-bold text-slate-800 mt-1">"It <strong>has</strong> a front pocket and a star keychain."</p>
+              </div>
+              <button onclick="speakText('It has a front pocket and a star keychain.', this)" class="w-9 h-9 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 flex items-center justify-center shrink-0 transition">🔊</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. ILLUSTRATED SPOTLIGHT EXAMPLES -->
+      <div id="exampleSection" class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-md border border-slate-200">
+        <span class="inline-block bg-rose-100 text-rose-800 text-xs font-extrabold px-3 py-1 rounded-full mb-1">🌟 SPOTLIGHT MODELS</span>
+        <h3 class="font-display text-2xl font-bold text-slate-900 mb-4">
+          Examples <span class="bilingual-id text-base font-normal text-slate-500">/ Contoh Deskripsi Lengkap</span>
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Model 1: Person -->
+          <div class="rounded-3xl p-5 bg-gradient-to-br from-indigo-50 via-white to-purple-50 border-2 border-indigo-200 flex flex-col sm:flex-row items-center gap-4">
+            <div id="examplePersonSvg" class="w-32 h-32 rounded-2xl bg-white border-2 border-indigo-200 shrink-0 overflow-hidden flex items-center justify-center shadow-xs"></div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="bg-indigo-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">Model 1: Person</span>
+                <button onclick="speakText('She is a teenage girl. She has long braided hair and cute freckles. She is wearing a blue striped shirt and a red cap.', this)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-full transition flex items-center gap-1">
+                  <span>🔊</span> Listen Model
+                </button>
+              </div>
+              <p class="text-sm text-slate-800 leading-relaxed">
+                "She <span class="bg-indigo-200/80 px-1 rounded font-bold">is</span> a teenage girl. She <span class="bg-violet-200/80 px-1 rounded font-bold">has</span> long braided hair and cute freckles. She <span class="bg-rose-200/80 px-1 rounded font-bold">is wearing</span> a blue striped shirt and a red cap."
+              </p>
+              <p class="bilingual-id text-xs text-slate-500 mt-2">
+                "Dia adalah remaja perempuan. Dia memiliki rambut panjang dikepang dan bintik wajah. Dia memakai kaus garis biru dan topi merah."
+              </p>
+            </div>
+          </div>
+
+          <!-- Model 2: Thing -->
+          <div class="rounded-3xl p-5 bg-gradient-to-br from-emerald-50 via-white to-teal-50 border-2 border-emerald-200 flex flex-col sm:flex-row items-center gap-4">
+            <div id="exampleThingSvg" class="w-32 h-32 rounded-2xl bg-white border-2 border-emerald-200 shrink-0 overflow-hidden flex items-center justify-center shadow-xs"></div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">Model 2: Thing</span>
+                <button onclick="speakText('It is a modern smartwatch. It has a rectangular black screen and an orange silicone strap. It is light and waterproof.', this)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-full transition flex items-center gap-1">
+                  <span>🔊</span> Listen Model
+                </button>
+              </div>
+              <p class="text-sm text-slate-800 leading-relaxed">
+                "It <span class="bg-emerald-200/80 px-1 rounded font-bold">is</span> a modern smartwatch. It <span class="bg-amber-200/80 px-1 rounded font-bold">has</span> a rectangular black screen and an orange silicone strap. It <span class="bg-emerald-200/80 px-1 rounded font-bold">is</span> light and waterproof."
+              </p>
+              <p class="bilingual-id text-xs text-slate-500 mt-2">
+                "Ini adalah jam tangan pintar modern. Benda ini memiliki layar hitam persegi panjang dan tali silikon oranye. Benda ini ringan dan tahan air."
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Action -->
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="switchMenu('menu-intro')" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-5 py-3 rounded-2xl transition text-sm">
+          ← Back
+        </button>
+        <button onclick="switchMenu('menu-practice')" class="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-slate-950 font-extrabold px-6 py-3.5 rounded-2xl shadow-md transition flex items-center gap-2 text-sm sm:text-base">
+          <span>Next: Practice &amp; Arena</span>
+          <span class="bilingual-id text-amber-950 text-xs">(Misi Speaking)</span>
+          <span>⚡</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MENU 4: PRACTICE & ARENA (GUIDED DRILL + 4 SPEAKING MISSIONS)
+    ========================================================= -->
+    <section id="menu-practice" class="menu-panel space-y-7">
+      <!-- PART 1: GUIDED PRACTICE WARM-UP -->
+      <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-md border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block bg-teal-100 text-teal-900 text-xs font-extrabold px-3 py-1 rounded-full mb-1">✍️ WARM-UP DRILL</span>
+            <h2 class="font-display text-2xl font-bold text-slate-900">
+              Guided Practice <span class="bilingual-id text-base font-normal text-slate-500">/ Latihan Terbimbing</span>
+            </h2>
+          </div>
+          <span id="guidedScoreBadge" class="bg-teal-50 border border-teal-300 text-teal-900 text-xs font-extrabold px-3.5 py-1.5 rounded-full">
+            Warm-Up: 0 / 4
+          </span>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-600 mb-4">
+          Select the right verb (<strong>is, has, is wearing, is made of</strong>) for each picture, then click 🔊 to say the full description out loud!
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Drill 1: Person -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+            <div id="guidedPersonSvg" class="w-24 h-24 rounded-2xl bg-white border border-slate-300 shrink-0 overflow-hidden flex items-center justify-center"></div>
+            <div class="flex-1 space-y-2.5 w-full text-xs sm:text-sm">
+              <div>
+                1. He
+                <select id="gp1" onchange="evaluateGuidedPractice()" class="mx-1 px-2 py-1 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-900 text-xs">
+                  <option value="">-- choose --</option>
+                  <option value="is">is</option>
+                  <option value="has">has</option>
+                  <option value="is wearing">is wearing</option>
+                </select>
+                spiky blonde hair and a thick mustache.
+              </div>
+              <div>
+                2. He
+                <select id="gp2" onchange="evaluateGuidedPractice()" class="mx-1 px-2 py-1 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-900 text-xs">
+                  <option value="">-- choose --</option>
+                  <option value="is made of">is made of</option>
+                  <option value="has">has</option>
+                  <option value="is wearing">is wearing</option>
+                </select>
+                a green plaid shirt and a brown scarf.
+              </div>
+              <button onclick="speakText('He has spiky blonde hair and a thick mustache. He is wearing a green plaid shirt and a brown scarf.', this)" class="text-xs font-bold text-teal-700 hover:text-teal-900 flex items-center gap-1">
+                <span>🔊</span> Listen &amp; Repeat
+              </button>
+            </div>
+          </div>
+
+          <!-- Drill 2: Thing -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+            <div id="guidedThingSvg" class="w-24 h-24 rounded-2xl bg-white border border-slate-300 shrink-0 overflow-hidden flex items-center justify-center"></div>
+            <div class="flex-1 space-y-2.5 w-full text-xs sm:text-sm">
+              <div>
+                3. It
+                <select id="gp3" onchange="evaluateGuidedPractice()" class="mx-1 px-2 py-1 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-900 text-xs">
+                  <option value="">-- choose --</option>
+                  <option value="is">is</option>
+                  <option value="is wearing">is wearing</option>
+                  <option value="has">has</option>
+                </select>
+                a navy blue school backpack.
+              </div>
+              <div>
+                4. It
+                <select id="gp4" onchange="evaluateGuidedPractice()" class="mx-1 px-2 py-1 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-900 text-xs">
+                  <option value="">-- choose --</option>
+                  <option value="is wearing">is wearing</option>
+                  <option value="is made of">is made of</option>
+                  <option value="are">are</option>
+                </select>
+                strong canvas and has a yellow star keychain.
+              </div>
+              <button onclick="speakText('It is a navy blue school backpack. It is made of strong canvas and has a yellow star keychain.', this)" class="text-xs font-bold text-teal-700 hover:text-teal-900 flex items-center gap-1">
+                <span>🔊</span> Listen &amp; Repeat
+              </button>
+            </div>
+          </div>
+        </div>
+        <p id="guidedFeedbackMsg" class="mt-3 text-xs font-bold text-slate-600"></p>
+      </div>
+
+      <!-- PART 2: SPEAK & SPARK INTERACTIVE MISSION ARENA (NO LINE-UP GALLERY!) -->
+      <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-[2rem] p-5 sm:p-8 shadow-2xl border-2 border-amber-400/70">
+        <!-- Arena Header & 4 Mission Selector Pills -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 mb-6 border-b border-white/15">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-0.5 rounded-full">⚡ SPEAK &amp; SPARK ARENA</span>
+              <span id="missionCategoryTag" class="bg-indigo-500/30 border border-indigo-300/40 text-indigo-100 text-xs font-bold px-3 py-0.5 rounded-full">
+                Mission 1 of 4 • Describing Things
+              </span>
+            </div>
+            <h2 id="missionMainTitle" class="font-display text-2xl sm:text-3xl font-bold text-white">
+              Lost &amp; Found Live Desk
+            </h2>
+          </div>
+
+          <!-- 4 Interactive Mission Tabs -->
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+            <button onclick="loadMission(0)" data-mission="0" class="mission-tab px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow-sm transition">
+              🎒 1. Lost &amp; Found
+            </button>
+            <button onclick="loadMission(1)" data-mission="1" class="mission-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-slate-200 hover:bg-white/20 transition">
+              🌟 2. Talent Scout
+            </button>
+            <button onclick="loadMission(2)" data-mission="2" class="mission-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-slate-200 hover:bg-white/20 transition">
+              ⏱️ 3. 45s Spark Combo
+            </button>
+            <button onclick="loadMission(3)" data-mission="3" class="mission-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-slate-200 hover:bg-white/20 transition">
+              🎁 4. Mystery Box
+            </button>
+          </div>
+        </div>
+
+        <!-- Mission Scenario & Spark Power Bar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6">
+          <div class="lg:col-span-8 bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-4">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-1">🎯 Your Speaking Challenge:</p>
+            <p id="missionScenarioEn" class="text-xs sm:text-sm text-white leading-relaxed"></p>
+            <p id="missionScenarioId" class="bilingual-id text-xs text-indigo-200 mt-1"></p>
+          </div>
+
+          <!-- Spark Power Meter + Optional 45s Challenge Timer -->
+          <div class="lg:col-span-4 bg-white/10 backdrop-blur-xs border border-white/15 rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between text-xs font-extrabold mb-1.5">
+                <span class="text-amber-300">⚡ Spark Power Meter</span>
+                <span id="sparkPercentLabel" class="text-white">0%</span>
+              </div>
+              <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
+                <div id="sparkProgressBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Optional Timer Controls (Especially active on Mission 3, usable anytime) -->
+            <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-200">⏱️ Timer: <strong id="arenaTimerDisplay" class="text-amber-300">45s</strong></span>
+              <div class="flex gap-1.5">
+                <button onclick="startArenaTimer()" id="startTimerBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-[11px] transition">
+                  Start 45s
+                </button>
+                <button onclick="resetArenaTimer()" class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-[11px] transition">
+                  Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Column Interactive Speaking Stage (Left: Visual Cue Card | Right: Live AI Partner & Mic) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- LEFT 5 COLS: VISUAL CUE CARD (WITH MYSTERY BOX REVEAL FOR MISSION 4) -->
+          <div class="lg:col-span-5 bg-white text-slate-900 rounded-3xl overflow-hidden shadow-xl border-2 border-amber-400">
+            <div class="bg-slate-950 px-4 py-3 flex items-center justify-between">
+              <span id="missionCardBadge" class="font-display font-bold text-xs sm:text-sm text-amber-400 tracking-wide">
+                MISSION CUE CARD #01
+              </span>
+              <button onclick="toggleMysteryCover()" id="mysteryToggleBtn" class="bg-slate-800 hover:bg-slate-700 text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-lg border border-slate-700 transition">
+                🎁 Toggle Box
+              </button>
+            </div>
+
+            <!-- Revealed Card Content -->
+            <div id="missionCardFront" class="p-5">
+              <div id="missionSvgContainer" class="w-44 h-44 mx-auto rounded-2xl bg-slate-100 border-2 border-slate-200 mb-4 flex items-center justify-center overflow-hidden shadow-inner"></div>
+
+              <div class="text-center mb-2.5">
+                <span class="inline-block bg-indigo-100 text-indigo-900 text-[11px] font-extrabold px-3 py-1 rounded-full">
+                  🗣️ Speak using these 4 clues (No reading full text!):
+                </span>
+              </div>
+
+              <div id="missionKeywordsList" class="space-y-2">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Mystery Box Cover (Used on Mission 4 or when hiding card) -->
+            <div id="missionMysteryCover" class="hidden p-8 text-center bg-gradient-to-b from-indigo-900 to-slate-900 text-white min-h-[360px] flex flex-col items-center justify-center">
+              <div class="animate-float w-20 h-20 rounded-3xl bg-amber-400 text-slate-950 flex items-center justify-center text-4xl shadow-xl mb-4">
+                🎁
+              </div>
+              <h3 class="font-display text-xl font-bold text-amber-300 mb-1">Mystery Box Sealed!</h3>
+              <p class="text-xs text-slate-300 max-w-xs mb-5">
+                Click below to unbox the mystery item and describe it live in English!
+              </p>
+              <button onclick="toggleMysteryCover()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-md transition">
+                ✨ Unbox Now!
+              </button>
+            </div>
+          </div>
+
+          <!-- RIGHT 7 COLS: LIVE AI CONVERSATION PARTNER & MICROPHONE STUDIO -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- Dynamic AI Partner Dialogue Bubble -->
+            <div class="bg-indigo-900/70 border-2 border-indigo-400/50 rounded-3xl p-4 sm:p-5 shadow-md">
+              <div class="flex items-start gap-3">
+                <div id="aiPartnerAvatar" class="w-11 h-11 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-2xl shrink-0 shadow-sm">
+                  🧑‍💼
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span id="aiPartnerRole" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                      AI Lost &amp; Found Officer
+                    </span>
+                    <button onclick="speakCurrentAiPrompt()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition">
+                      🔊 Hear Officer
+                    </button>
+                  </div>
+                  <p id="aiPartnerPromptEn" class="text-xs sm:text-sm font-semibold text-white leading-relaxed"></p>
+                  <p id="aiPartnerPromptId" class="bilingual-id text-[11px] text-indigo-200 mt-1"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Microphone & No-Mic Studio -->
+            <div class="bg-slate-800/95 border border-slate-700 rounded-3xl p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                  <span>🎙️</span> Live Speaking Studio
+                </h3>
+                <button onclick="toggleNoMicPanel()" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold border border-slate-600 transition">
+                  ⌨️ No-Mic Alternative
+                </button>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button id="micActionBtn" onclick="toggleSpeechRecognition()" class="flex-1 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-extrabold py-3 px-4 rounded-2xl text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2">
+                  <span id="micActionIcon">🎤</span>
+                  <span id="micActionText">Start Speaking</span>
+                </button>
+                <button onclick="runDemoSpeech()" class="bg-slate-700 hover:bg-slate-600 text-amber-300 border border-slate-600 font-bold py-3 px-3.5 rounded-2xl text-xs transition" title="Simulate sample speech for classroom demonstration">
+                  ✨ Demo Speech
+                </button>
+                <button onclick="resetCurrentMissionSpeech()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold py-3 px-3 rounded-2xl text-xs transition">
+                  ↺ Reset
+                </button>
+              </div>
+
+              <!-- Animated Soundwave Indicator -->
+              <div id="liveWaveBanner" class="hidden p-3 rounded-2xl bg-rose-500/20 border border-rose-400/50 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="flex items-center gap-1 h-6">
+                    <span class="wave-bar w-1.5 bg-rose-400 rounded-full"></span>
+                    <span class="wave-bar w-1.5 bg-rose-400 rounded-full"></span>
+                    <span class="wave-bar w-1.5 bg-rose-400 rounded-full"></span>
+                    <span class="wave-bar w-1.5 bg-rose-400 rounded-full"></span>
+                    <span class="wave-bar w-1.5 bg-rose-400 rounded-full"></span>
+                  </div>
+                  <span class="text-xs font-bold text-rose-200">Listening... Speak your English description clearly!</span>
+                </div>
+                <button onclick="toggleSpeechRecognition()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Stop</button>
+              </div>
+
+              <!-- No-Mic Fallback Input Box -->
+              <div id="noMicPanel" class="hidden p-3.5 rounded-2xl bg-slate-900 border border-amber-400/50 space-y-2">
+                <label class="block text-xs font-bold text-amber-300">
+                  Alternative Mode (Speak aloud to your partner/teacher, then type your English sentences here):
+                </label>
+                <textarea id="manualSpeechBox" rows="2" placeholder="Type what you spoke in English..." class="w-full rounded-xl bg-slate-800 border border-slate-600 text-white text-xs sm:text-sm p-2.5 focus:outline-none focus:border-amber-400"></textarea>
+                <button onclick="submitManualSpeech()" class="w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition">
+                  Evaluate My Description ✓
+                </button>
+              </div>
+
+              <!-- Captured Speech & Strict Evaluation Result -->
+              <div class="bg-slate-950/85 rounded-2xl p-4 border border-slate-700 space-y-3">
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Your Spoken Transcript:</span>
+                  <p id="liveTranscriptText" class="text-xs sm:text-sm text-slate-200 italic mt-1 leading-relaxed">
+                    "Click 'Start Speaking' and describe the card using is, has, is wearing, or is made of..."
+                  </p>
+                </div>
+
+                <!-- Clue Checklist Badges -->
+                <div id="clueChecklistPills" class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800"></div>
+
+                <!-- Detailed Speaking Feedback Box -->
+                <div id="strictFeedbackBox" class="hidden rounded-xl p-3.5 text-xs sm:text-sm"></div>
+              </div>
+
+              <!-- Next Mission Footer -->
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-xs text-slate-400">
+                  Missions Completed: <strong id="arenaCompletedCount" class="text-amber-300">0 / 4</strong>
+                </span>
+                <button onclick="nextMission()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-4 py-2 rounded-xl text-xs transition shadow-sm">
+                  Next Mission ➔
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Action -->
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="switchMenu('menu-study')" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-5 py-3 rounded-2xl transition text-sm">
+          ← Back to Study Hub
+        </button>
+        <button onclick="switchMenu('menu-feedback')" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold px-6 py-3.5 rounded-2xl shadow-md transition flex items-center gap-2 text-sm sm:text-base">
+          <span>Finish &amp; Open Feedback</span>
+          <span class="bilingual-id text-emerald-100 text-xs">(Hasil &amp; Refleksi)</span>
+          <span>🏆</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MENU 5: FEEDBACK & STUDENT REFLECTION
+    ========================================================= -->
+    <section id="menu-feedback" class="menu-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 5 Cols: Celebratory Spark Summary Card -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-indigo-900 via-violet-900 to-slate-900 text-white rounded-[2rem] p-6 sm:p-7 shadow-xl border-2 border-amber-400">
+          <div class="text-center mb-5">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-300 text-slate-950 flex items-center justify-center text-3xl shadow-lg mb-3">
+              🏆
+            </div>
+            <span class="bg-amber-400/20 text-amber-300 text-xs font-extrabold px-3 py-1 rounded-full uppercase">
+              Speak &amp; Spark Achievement
+            </span>
+            <h2 id="sparkRankHeading" class="font-display text-2xl font-bold text-white mt-2">
+              Rising English Speaker
+            </h2>
+            <p class="bilingual-id text-xs text-indigo-200 mt-0.5">Ringkasan Performa Belajar &amp; Praktik Speaking</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 mb-5">
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-3 text-center">
+              <p id="finalGuidedStat" class="font-display text-2xl font-bold text-cyan-300">0/4</p>
+              <p class="text-[11px] font-bold text-slate-200 mt-0.5">Guided Drill</p>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-3 text-center">
+              <p id="finalMissionsStat" class="font-display text-2xl font-bold text-amber-300">0/4</p>
+              <p class="text-[11px] font-bold text-slate-200 mt-0.5">Missions</p>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-3 text-center">
+              <p id="finalStarsStat" class="font-display text-2xl font-bold text-emerald-300">0/12</p>
+              <p class="text-[11px] font-bold text-slate-200 mt-0.5">Speak Stars</p>
+            </div>
+          </div>
+
+          <div id="overallFeedbackCard" class="bg-white/10 border border-amber-300/30 rounded-2xl p-4 text-xs sm:text-sm text-indigo-100 leading-relaxed">
+            Complete the Guided Practice and Speaking Missions in <strong>Practice &amp; Arena</strong> to unlock your personalized speaking feedback!
+          </div>
+        </div>
+
+        <!-- Right 7 Cols: Student Reflection & Media Evaluation -->
+        <div class="lg:col-span-7 bg-white rounded-[2rem] p-6 sm:p-8 shadow-md border border-slate-200">
+          <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full mb-1.5">
+            💬 STUDENT REFLECTION
+          </span>
+          <h3 class="font-display text-2xl font-bold text-slate-900 mb-1">
+            Rate Your Speak &amp; Spark Experience
+          </h3>
+          <p class="bilingual-id text-xs text-slate-500 mb-5">
+            Bagikan pendapat dan pengalamanmu setelah menggunakan media pembelajaran ini.
+          </p>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">
+                Student Name &amp; Class <span class="text-slate-400 font-normal">(Optional)</span>
+              </label>
+              <input id="studentNameInput" type="text" placeholder="e.g., Aisyah — VIII B" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-2">
+                1. How confident do you feel describing people &amp; things in English now?
+                <span class="bilingual-id block text-[11px] font-normal text-slate-500">Seberapa percaya diri kamu mendeskripsikan orang &amp; benda sekarang?</span>
+              </label>
+              <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" onclick="selectMood(this, 'Super Confident 🤩')" class="mood-btn border-2 border-slate-200 hover:border-indigo-500 rounded-2xl p-3 text-center transition">
+                  <span class="text-2xl block">🤩</span>
+                  <span class="text-xs font-bold text-slate-800">Super Confident</span>
+                </button>
+                <button type="button" onclick="selectMood(this, 'More Confident 😊')" class="mood-btn border-2 border-slate-200 hover:border-indigo-500 rounded-2xl p-3 text-center transition">
+                  <span class="text-2xl block">😊</span>
+                  <span class="text-xs font-bold text-slate-800">More Confident</span>
+                </button>
+                <button type="button" onclick="selectMood(this, 'Need More Practice 😅')" class="mood-btn border-2 border-slate-200 hover:border-indigo-500 rounded-2xl p-3 text-center transition">
+                  <span class="text-2xl block">😅</span>
+                  <span class="text-xs font-bold text-slate-800">Need Practice</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">
+                2. Which Speak &amp; Spark feature helped you most?
+                <span class="bilingual-id block text-[11px] font-normal text-slate-500">Fitur mana yang paling membantumu berani berbicara?</span>
+              </label>
+              <select id="helpfulFeatureInput" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm text-slate-800 bg-white">
+                <option value="Live Roleplay & Speaking Missions">Live Roleplay &amp; Speaking Missions (Practice &amp; Arena)</option>
+                <option value="Bilingual Keyword Cue Cards">Bilingual Keyword Cue Cards (EN–ID)</option>
+                <option value="Audio Pronunciation Buttons (🔊)">Audio Pronunciation Buttons (🔊)</option>
+                <option value="Sentence Builders & Spotlight Models">Sentence Builders &amp; Spotlight Models</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">
+                3. Your feedback or suggestion for this learning media:
+                <span class="bilingual-id block text-[11px] font-normal text-slate-500">Komentar atau saranmu untuk media pembelajaran ini:</span>
+              </label>
+              <textarea id="studentCommentInput" rows="2" placeholder="Write your reflection here..." class="w-full rounded-xl border border-slate-300 p-2.5 text-sm text-slate-800"></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button onclick="submitStudentReflection()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-5 py-3 rounded-xl text-sm transition shadow-sm">
+                Submit Reflection ✓
+              </button>
+              <button onclick="copyTeacherReport()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold px-4 py-3 rounded-xl text-xs transition">
+                📋 Copy Report for Teacher
+              </button>
+            </div>
+
+            <div id="reflectionReceipt" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-950 rounded-2xl p-4 text-xs leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-start">
+        <button onclick="switchMenu('menu-practice')" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-5 py-3 rounded-2xl transition text-sm">
+          ← Back to Practice &amp; Arena
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
+    <strong>Speak &amp; Spark</strong> • AI-Powered ELT Project • Grade VIII / Fase D (Kurikulum Merdeka)
+  </footer>
+
+  <!-- =========================================================
+       JAVASCRIPT ENGINE
+  ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. 10 VOCABULARY ITEMS (5 PEOPLE + 5 THINGS)
+    // ---------------------------------------------------------
+    const vocabItems = [
+      { category: 'people', en: 'Curly hair', id: 'Rambut keriting', icon: '🌀' },
+      { category: 'people', en: 'Braided hair', id: 'Rambut dikepang', icon: '👧' },
+      { category: 'people', en: 'Freckles', id: 'Bintik wajah', icon: '✨' },
+      { category: 'people', en: 'Round glasses', id: 'Kacamata bulat', icon: '👓' },
+      { category: 'people', en: 'Thick mustache', id: 'Kumis tebal', icon: '👨' },
+      { category: 'things', en: 'Canvas backpack', id: 'Tas ransel kanvas', icon: '🎒' },
+      { category: 'things', en: 'Front pocket', id: 'Saku depan', icon: '👝' },
+      { category: 'things', en: 'Smartwatch', id: 'Jam tangan pintar', icon: '⌚' },
+      { category: 'things', en: 'Rectangular screen', id: 'Layar persegi panjang', icon: '📱' },
+      { category: 'things', en: 'Silicone strap', id: 'Tali silikon', icon: '🧡' }
+    ];
+
+    // ---------------------------------------------------------
+    // 2. INLINE SVG ILLUSTRATIONS (PEOPLE & THINGS)
+    // ---------------------------------------------------------
+    function getIllustrationSVG(key) {
+      const svgs = {
+        person_teen_girl: `<svg viewBox="0 0 160 160" class="w-full h-full"><rect width="160" height="160" fill="#eef2ff"/><path d="M35 160 C35 120 125 120 125 160 Z" fill="#3b82f6" stroke="#1e293b" stroke-width="3"/><line x1="42" y1="138" x2="118" y2="138" stroke="#ffffff" stroke-width="4"/><line x1="38" y1="150" x2="122" y2="150" stroke="#ffffff" stroke-width="4"/><rect x="44" y="75" width="12" height="52" rx="6" fill="#334155"/><rect x="104" y="75" width="12" height="52" rx="6" fill="#334155"/><circle cx="80" cy="76" r="30" fill="#ffedd5" stroke="#1e293b" stroke-width="3"/><path d="M50 62 Q80 38 110 62 Z" fill="#ef4444" stroke="#1e293b" stroke-width="3"/><rect x="52" y="58" width="56" height="7" rx="3" fill="#dc2626"/><circle cx="69" cy="76" r="2.5" fill="#1e293b"/><circle cx="91" cy="76" r="2.5" fill="#1e293b"/><circle cx="63" cy="84" r="1.5" fill="#ea580c"/><circle cx="67" cy="86" r="1.5" fill="#ea580c"/><circle cx="93" cy="86" r="1.5" fill="#ea580c"/><circle cx="97" cy="84" r="1.5" fill="#ea580c"/><path d="M74 91 Q80 96 86 91" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+        person_young_man: `<svg viewBox="0 0 160 160" class="w-full h-full"><rect width="160" height="160" fill="#fef9c3"/><path d="M35 160 C35 120 125 120 125 160 Z" fill="#facc15" stroke="#1e293b" stroke-width="3"/><circle cx="80" cy="76" r="32" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/><circle cx="56" cy="50" r="8" fill="#1e293b"/><circle cx="70" cy="45" r="9" fill="#1e293b"/><circle cx="86" cy="45" r="9" fill="#1e293b"/><circle cx="102" cy="51" r="8" fill="#1e293b"/><circle cx="68" cy="76" r="9" fill="none" stroke="#1e293b" stroke-width="3"/><circle cx="92" cy="76" r="9" fill="none" stroke="#1e293b" stroke-width="3"/><line x1="77" y1="76" x2="83" y2="76" stroke="#1e293b" stroke-width="3"/><circle cx="68" cy="76" r="2.5" fill="#1e293b"/><circle cx="92" cy="76" r="2.5" fill="#1e293b"/><path d="M73 92 Q80 98 87 92" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+        person_adult_man: `<svg viewBox="0 0 160 160" class="w-full h-full"><rect width="160" height="160" fill="#dcfce7"/><path d="M32 160 C32 118 128 118 128 160 Z" fill="#15803d" stroke="#1e293b" stroke-width="3"/><circle cx="80" cy="74" r="30" fill="#fed7aa" stroke="#1e293b" stroke-width="3"/><polygon points="50,60 58,36 70,52 80,32 90,52 102,36 110,60" fill="#eab308" stroke="#1e293b" stroke-width="2.5"/><circle cx="69" cy="72" r="2.5" fill="#1e293b"/><circle cx="91" cy="72" r="2.5" fill="#1e293b"/><path d="M64 86 Q80 80 96 86 Q88 93 80 88 Q72 93 64 86 Z" fill="#78350f"/><rect x="52" y="102" width="56" height="16" rx="8" fill="#92400e" stroke="#1e293b" stroke-width="2.5"/></svg>`,
+        thing_backpack: `<svg viewBox="0 0 160 160" class="w-full h-full"><rect width="160" height="160" fill="#dbeafe"/><path d="M62 34 C62 18 98 18 98 34" fill="none" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/><rect x="44" y="34" width="72" height="96" rx="22" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/><rect x="56" y="78" width="48" height="38" rx="10" fill="#2563eb" stroke="#0f172a" stroke-width="2.5"/><line x1="60" y1="88" x2="100" y2="88" stroke="#e2e8f0" stroke-width="3" stroke-dasharray="4,2"/><polygon points="116,86 120,94 129,95 122,101 124,110 116,105 108,110 110,101 103,95 112,94" fill="#facc15" stroke="#0f172a" stroke-width="1.5"/></svg>`,
+        thing_smartwatch: `<svg viewBox="0 0 160 160" class="w-full h-full"><rect width="160" height="160" fill="#ffedd5"/><rect x="64" y="16" width="32" height="128" rx="8" fill="#f97316" stroke="#0f172a" stroke-width="3"/><rect x="52" y="48" width="56" height="64" rx="12" fill="#0f172a" stroke="#475569" stroke-width="3"/><text x="80" y="84" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="bold">10:30</text></svg>`,
+        thing_headphones: `<svg viewBox="0 0 160 160" class="w-full h-full"><rect width="160" height="160" fill="#fae8ff"/><path d="M42 88 C42 40 118 40 118 88" fill="none" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/><rect x="30" y="78" width="22" height="40" rx="10" fill="#9333ea" stroke="#1e293b" stroke-width="3"/><rect x="108" y="78" width="22" height="40" rx="10" fill="#9333ea" stroke="#1e293b" stroke-width="3"/><circle cx="41" cy="98" r="5" fill="#facc15"/><circle cx="119" cy="98" r="5" fill="#facc15"/></svg>`
+      };
+      return svgs[key] || svgs.thing_backpack;
+    }
+
+    // ---------------------------------------------------------
+    // 3. 4 SPEAKING MISSIONS DATA (NO LINE-UP GALLERY!)
+    // ---------------------------------------------------------
+    const missionsData = [
+      {
+        id: 1,
+        category: 'Mission 1 of 4 • Describing Things (Roleplay)',
+        title: 'Lost & Found Live Desk',
+        cardBadge: 'LOST ITEM REPORT #01',
+        scenarioEn: 'You left your school bag on the train! Speak to the AI Lost & Found Officer and describe its color, material, and special details so they can find it.',
+        scenarioId: 'Tas sekolahmu tertinggal di kereta! Bicaralah kepada Petugas Lost & Found AI dan jelaskan warna, bahan, serta ciri khusus tasmu.',
+        partnerAvatar: '🧑‍💼',
+        partnerRole: 'AI Lost & Found Officer',
+        promptEn: '"Hello! Welcome to the Lost & Found Desk. What does your lost bag look like? Please describe its color, material, and special features."',
+        promptId: '"Halo! Selamat datang di meja Lost & Found. Seperti apa ciri tasmu yang hilang? Jelaskan warna, bahan, dan detail khususnya."',
+        followUpEn: '"Got it! I see a navy blue canvas bag here. Does it have a front pocket or any keychain?"',
+        svgKey: 'thing_backpack',
+        startsHidden: false,
+        sampleSpeech: 'It is a navy blue backpack. It is made of canvas. It has a front pocket and a yellow star keychain.',
+        keywords: [
+          { en: 'Navy blue backpack', id: 'Tas ransel biru tua', match: ['blue', 'backpack', 'bag'] },
+          { en: 'Made of canvas', id: 'Terbuat dari kanvas', match: ['canvas', 'made'] },
+          { en: 'Front pocket', id: 'Saku depan', match: ['pocket'] },
+          { en: 'Yellow star keychain', id: 'Gantungan kunci bintang kuning', match: ['star', 'keychain', 'yellow'] }
+        ],
+        forbiddenWords: ['red', 'green', 'pink', 'watch', 'screen', 'headphones']
+      },
+      {
+        id: 2,
+        category: 'Mission 2 of 4 • Describing People (Talent Scout)',
+        title: 'Campus Talent Scout',
+        cardBadge: 'PERFORMER PROFILE #02',
+        scenarioEn: 'You are a Talent Scout reporting a student performer to the Stage Manager over the mic. Describe their age, hair, face, and outfit clearly!',
+        scenarioId: 'Kamu adalah Talent Scout yang melaporkan peserta pentas kepada Stage Manager lewat mikrofon. Jelaskan usia, rambut, wajah, dan pakaiannya!',
+        partnerAvatar: '🎬',
+        partnerRole: 'AI Event Stage Manager',
+        promptEn: '"Stage Manager here! Who is our next student performer? Describe their hair, face, and what they are wearing!"',
+        promptId: '"Stage Manager di sini! Siapa peserta kita berikutnya? Jelaskan rambut, wajah, dan pakaian yang dia kenakan!"',
+        followUpEn: '"Copy that! I see a slim young man with curly hair. What color is his hoodie?"',
+        svgKey: 'person_young_man',
+        startsHidden: false,
+        sampleSpeech: 'He is a slim young man. He has short curly black hair and round glasses. He is wearing a yellow hoodie.',
+        keywords: [
+          { en: 'Slim young man', id: 'Pria muda kurus', match: ['slim', 'young', 'man', 'boy'] },
+          { en: 'Short curly black hair', id: 'Rambut hitam keriting pendek', match: ['curly'] },
+          { en: 'Round glasses', id: 'Kacamata bulat', match: ['glasses', 'round'] },
+          { en: 'Yellow hoodie', id: 'Jaket hoodie kuning', match: ['yellow', 'hoodie', 'jacket'] }
+        ],
+        forbiddenWords: ['girl', 'woman', 'braided', 'straight', 'red', 'blue', 'mustache']
+      },
+      {
+        id: 3,
+        category: 'Mission 3 of 4 • Speed & Fluency Challenge',
+        title: '45-Second Spark Combo',
+        cardBadge: 'SPEED CHALLENGE #03',
+        scenarioEn: 'Click "Start 45s" and connect at least 3 descriptive sentences smoothly (using is, has, and is wearing) to charge the Spark Power Meter to 100%!',
+        scenarioId: 'Klik "Start 45s" dan rangkai minimal 3 kalimat deskriptif secara lancar (menggunakan is, has, dan is wearing) hingga Spark Meter penuh 100%!',
+        partnerAvatar: '⚡',
+        partnerRole: 'AI Fluency Coach',
+        promptEn: '"Ready for the 45-second combo? Describe this person from head to outfit in smooth English sentences!"',
+        promptId: '"Siap untuk tantangan 45 detik? Deskripsikan orang ini dari kepala hingga pakaian dalam kalimat bahasa Inggris yang lancar!"',
+        followUpEn: '"Awesome pace! Make sure you mention both his thick mustache and his brown scarf!"',
+        svgKey: 'person_adult_man',
+        startsHidden: false,
+        sampleSpeech: 'He is a middle-aged man. He has spiky blonde hair and a thick mustache. He is wearing a green shirt and a brown scarf.',
+        keywords: [
+          { en: 'Middle-aged man', id: 'Pria paruh baya', match: ['man', 'middle'] },
+          { en: 'Spiky blonde hair', id: 'Rambut pirang runcing', match: ['spiky', 'blonde'] },
+          { en: 'Thick mustache', id: 'Kumis tebal', match: ['mustache'] },
+          { en: 'Green shirt & brown scarf', id: 'Kemeja hijau & syal cokelat', match: ['green', 'scarf', 'shirt'] }
+        ],
+        forbiddenWords: ['beard', 'curly', 'braided', 'girl', 'woman', 'glasses']
+      },
+      {
+        id: 4,
+        category: 'Mission 4 of 4 • Show & Tell Unboxing',
+        title: 'Mystery Box Unboxing',
+        cardBadge: 'MYSTERY GADGET #04',
+        scenarioEn: 'Unbox the Mystery Box and act as a young tech reviewer! Describe the gadget’s shape, screen, and strap to your audience.',
+        scenarioId: 'Buka Mystery Box dan jadilah tech reviewer muda! Jelaskan bentuk, layar, dan tali gadget tersebut kepada penontonmu.',
+        partnerAvatar: '🎙️',
+        partnerRole: 'AI Tech Show Host',
+        promptEn: '"Welcome back to Tech Kids! Open the Mystery Box and tell our viewers what the gadget looks like!"',
+        promptId: '"Selamat datang kembali di Tech Kids! Buka Mystery Box dan jelaskan seperti apa bentuk gadget di dalamnya!"',
+        followUpEn: '"Cool gadget! Tell the viewers about the screen shape and the strap color!"',
+        svgKey: 'thing_smartwatch',
+        startsHidden: true,
+        sampleSpeech: 'It is a modern smartwatch. It has a rectangular black screen and an orange silicone strap.',
+        keywords: [
+          { en: 'Modern smartwatch', id: 'Jam tangan pintar modern', match: ['watch', 'smartwatch'] },
+          { en: 'Rectangular black screen', id: 'Layar hitam persegi panjang', match: ['rectangular', 'square', 'screen', 'black'] },
+          { en: 'Orange silicone strap', id: 'Tali silikon oranye', match: ['orange', 'strap', 'silicone'] },
+          { en: 'Digital display', id: 'Tampilan digital', match: ['digital', 'display', 'time'] }
+        ],
+        forbiddenWords: ['round', 'circle', 'backpack', 'canvas', 'blue', 'green', 'pink']
+      }
+    ];
+
+    // ---------------------------------------------------------
+    // 4. APPLICATION STATE
+    // ---------------------------------------------------------
+    let currentMissionIdx = 0;
+    let guidedScore = 0;
+    let completedMissions = [false, false, false, false];
+    let missionStars = [0, 0, 0, 0];
+    let selectedMood = 'Not selected yet';
+    let isBilingual = true;
+    let isRecording = false;
+    let recognition = null;
+    let timerInterval = null;
+    let timeLeft = 45;
+
+    // ---------------------------------------------------------
+    // 5. NAVIGATION & LANGUAGE TOGGLE
+    // ---------------------------------------------------------
+    function switchMenu(targetId) {
+      document.querySelectorAll('.menu-panel').forEach(panel => panel.classList.remove('active'));
+      const target = document.getElementById(targetId);
+      if (target) target.classList.add('active');
+
+      const pillThemes = {
+        'menu-start': 'bg-indigo-600 text-white shadow-sm',
+        'menu-intro': 'bg-cyan-600 text-white shadow-sm',
+        'menu-study': 'bg-violet-600 text-white shadow-sm',
+        'menu-practice': 'bg-amber-400 text-slate-950 shadow-sm',
+        'menu-feedback': 'bg-emerald-600 text-white shadow-sm'
+      };
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        const menu = btn.dataset.menu;
+        if (menu === targetId) {
+          btn.className = `nav-pill active flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold whitespace-nowrap transition ${pillThemes[menu]}`;
+          btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          btn.className = 'nav-pill flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+
+      if (targetId === 'menu-feedback') updateFeedbackDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleLanguageMode() {
+      isBilingual = !isBilingual;
+      const label = document.getElementById('langToggleLabel');
+      const dot = document.getElementById('langStatusDot');
+      if (isBilingual) {
+        document.body.classList.remove('en-only');
+        label.textContent = 'EN + ID';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        showToast('🌐 Bilingual Mode (English + Indonesian) ON');
+      } else {
+        document.body.classList.add('en-only');
+        label.textContent = 'EN Only';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        showToast('🇬🇧 English-Only Immersion Mode ON');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 6. INTRODUCTION PILLAR SWITCHER
+    // ---------------------------------------------------------
+    function switchIntroPillar(type) {
+      const pBtn = document.getElementById('pillarPeopleBtn');
+      const tBtn = document.getElementById('pillarThingsBtn');
+      const pPanel = document.getElementById('pillarPeoplePanel');
+      const tPanel = document.getElementById('pillarThingsPanel');
+
+      if (type === 'people') {
+        pBtn.className = 'py-2 px-3 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow-xs transition';
+        tBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        pPanel.classList.remove('hidden');
+        tPanel.classList.add('hidden');
+      } else {
+        tBtn.className = 'py-2 px-3 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition';
+        pBtn.className = 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        tPanel.classList.remove('hidden');
+        pPanel.classList.add('hidden');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 7. RELIABLE AUDIO PRONUNCIATION (TTS)
+    // ---------------------------------------------------------
+    function speakText(text, btnEl = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast('⚠️ Audio pronunciation is not supported in this browser.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.92;
+      if (btnEl) {
+        btnEl.classList.add('audio-playing');
+        utterance.onend = () => btnEl.classList.remove('audio-playing');
+        utterance.onerror = () => btnEl.classList.remove('audio-playing');
+      }
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    function launchConfetti() {
+      const layer = document.getElementById('confettiLayer');
+      const colors = ['#facc15', '#6366f1', '#f43f5e', '#10b981', '#38bdf8'];
+      for (let i = 0; i < 26; i++) {
+        const bit = document.createElement('div');
+        bit.className = 'confetti-bit rounded-sm';
+        bit.style.left = Math.random() * 100 + 'vw';
+        bit.style.width = (Math.random() * 8 + 6) + 'px';
+        bit.style.height = (Math.random() * 8 + 6) + 'px';
+        bit.style.backgroundColor = colors[i % colors.length];
+        bit.style.animationDuration = (Math.random() * 1 + 1.6) + 's';
+        layer.appendChild(bit);
+        setTimeout(() => bit.remove(), 2700);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 8. STUDY HUB: 10 VOCABULARY CARDS
+    // ---------------------------------------------------------
+    function renderVocabCards(filter = 'all') {
+      const grid = document.getElementById('vocabGrid');
+      const filtered = filter === 'all' ? vocabItems : vocabItems.filter(v => v.category === filter);
+      grid.innerHTML = filtered.map(item => `
+        <div class="bg-slate-50 hover:bg-purple-50 border-2 border-slate-200 hover:border-purple-400 rounded-2xl p-3.5 transition flex flex-col justify-between shadow-2xs">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-2xl">${item.icon}</span>
+            <button onclick="speakText('${item.en}', this)" class="w-8 h-8 rounded-full bg-purple-600 hover:bg-purple-700 text-white text-xs flex items-center justify-center shadow-xs transition" title="Listen & Repeat">
+              🔊
+            </button>
+          </div>
+          <div>
+            <p class="font-extrabold text-xs sm:text-sm text-slate-900">${item.en}</p>
+            <p class="bilingual-id text-[11px] text-slate-500 mt-0.5">${item.id}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterVocab(cat, btn) {
+      document.querySelectorAll('.vocab-filter-btn').forEach(b => {
+        b.className = 'vocab-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      });
+      btn.className = 'vocab-filter-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-purple-600 text-white transition';
+      renderVocabCards(cat);
+    }
+
+    // ---------------------------------------------------------
+    // 9. GUIDED PRACTICE EVALUATION
+    // ---------------------------------------------------------
+    function evaluateGuidedPractice() {
+      const answers = { gp1: 'has', gp2: 'is wearing', gp3: 'is', gp4: 'is made of' };
+      let score = 0;
+      Object.keys(answers).forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+        if (el.value === answers[id]) {
+          score++;
+          el.classList.add('border-emerald-500', 'bg-emerald-50');
+        } else if (el.value !== '') {
+          el.classList.add('border-rose-500', 'bg-rose-50');
+        }
+      });
+      guidedScore = score;
+      document.getElementById('guidedScoreBadge').textContent = `Warm-Up: ${score} / 4`;
+      const msg = document.getElementById('guidedFeedbackMsg');
+      if (score === 4) {
+        msg.textContent = '🎉 Great job! All 4 sentence builders are correct. Jump into the Speaking Missions below!';
+        msg.className = 'mt-3 text-xs font-bold text-emerald-700';
+      } else {
+        msg.textContent = `You got ${score}/4 correct. Adjust any red dropdowns before starting your speaking mission.`;
+        msg.className = 'mt-3 text-xs font-bold text-amber-700';
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 10. SPEAK & SPARK MISSION ARENA (4 ACTIVE SPEAKING MISSIONS)
+    // ---------------------------------------------------------
+    function loadMission(idx) {
+      currentMissionIdx = idx;
+      const m = missionsData[idx];
+      resetArenaTimer();
+
+      // Update Mission Tabs
+      document.querySelectorAll('.mission-tab').forEach((btn, i) => {
+        const doneMark = completedMissions[i] ? ' ✓' : '';
+        const baseLabels = ['🎒 1. Lost & Found', '🌟 2. Talent Scout', '⏱️ 3. 45s Spark Combo', '🎁 4. Mystery Box'];
+        btn.textContent = baseLabels[i] + doneMark;
+        if (i === idx) {
+          btn.className = 'mission-tab px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-400 text-slate-950 shadow-sm transition';
+        } else if (completedMissions[i]) {
+          btn.className = 'mission-tab px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-500/30 border border-emerald-400 text-emerald-200 transition';
+        } else {
+          btn.className = 'mission-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-slate-200 hover:bg-white/20 transition';
+        }
+      });
+
+      document.getElementById('missionCategoryTag').textContent = m.category;
+      document.getElementById('missionMainTitle').textContent = m.title;
+      document.getElementById('missionScenarioEn').textContent = m.scenarioEn;
+      document.getElementById('missionScenarioId').textContent = m.scenarioId;
+      document.getElementById('missionCardBadge').textContent = m.cardBadge;
+      document.getElementById('missionSvgContainer').innerHTML = getIllustrationSVG(m.svgKey);
+
+      // AI Partner Bubble
+      document.getElementById('aiPartnerAvatar').textContent = m.partnerAvatar;
+      document.getElementById('aiPartnerRole').textContent = m.partnerRole;
+      document.getElementById('aiPartnerPromptEn').textContent = m.promptEn;
+      document.getElementById('aiPartnerPromptId').textContent = m.promptId;
+
+      // Mystery Cover State (Sealed initially for Mission 4 Unboxing)
+      const front = document.getElementById('missionCardFront');
+      const cover = document.getElementById('missionMysteryCover');
+      const toggleBtn = document.getElementById('mysteryToggleBtn');
+      if (m.startsHidden) {
+        front.classList.add('hidden');
+        cover.classList.remove('hidden');
+        toggleBtn.textContent = '✨ Unbox Item';
+      } else {
+        front.classList.remove('hidden');
+        cover.classList.add('hidden');
+        toggleBtn.textContent = '🙈 Hide Card';
+      }
+
+      // Render 4 Bilingual Keywords with Audio Buttons
+      document.getElementById('missionKeywordsList').innerHTML = m.keywords.map(k => `
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          <div>
+            <p class="font-extrabold text-xs sm:text-sm text-slate-900">${k.en}</p>
+            <p class="bilingual-id text-[11px] text-slate-500">${k.id}</p>
+          </div>
+          <button onclick="speakText('${k.en}', this)" class="w-8 h-8 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs flex items-center justify-center shrink-0 transition" title="Listen pronunciation">
+            🔊
+          </button>
+        </div>
+      `).join('');
+
+      resetCurrentMissionSpeech();
+    }
+
+    function toggleMysteryCover() {
+      const front = document.getElementById('missionCardFront');
+      const cover = document.getElementById('missionMysteryCover');
+      const btn = document.getElementById('mysteryToggleBtn');
+      const isHidden = front.classList.contains('hidden');
+      if (isHidden) {
+        front.classList.remove('hidden');
+        cover.classList.add('hidden');
+        btn.textContent = '🙈 Hide Card';
+      } else {
+        front.classList.add('hidden');
+        cover.classList.remove('hidden');
+        btn.textContent = '👁️ Show Card';
+      }
+    }
+
+    function speakCurrentAiPrompt() {
+      const text = document.getElementById('aiPartnerPromptEn').textContent.replace(/"/g, '');
+      speakText(text);
+    }
+
+    // Optional 45s Fluency Timer
+    function startArenaTimer() {
+      clearInterval(timerInterval);
+      timeLeft = 45;
+      const display = document.getElementById('arenaTimerDisplay');
+      display.textContent = `${timeLeft}s`;
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        display.textContent = `${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          display.textContent = "Time's up!";
+          showToast("⏱️ 45 seconds finished! Check your Spark Power Meter below.");
+        }
+      }, 1000);
+    }
+
+    function resetArenaTimer() {
+      clearInterval(timerInterval);
+      timeLeft = 45;
+      document.getElementById('arenaTimerDisplay').textContent = '45s';
+    }
+
+    function toggleNoMicPanel() {
+      document.getElementById('noMicPanel').classList.toggle('hidden');
+    }
+
+    function toggleSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('⚠️ Browser voice mic unavailable here — opening No-Mic Alternative!');
+        document.getElementById('noMicPanel').classList.remove('hidden');
+        return;
+      }
+
+      if (isRecording && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      recognition.continuous = true;
+
+      const micBtn = document.getElementById('micActionBtn');
+      const micText = document.getElementById('micActionText');
+      const waveBanner = document.getElementById('liveWaveBanner');
+      const transcriptEl = document.getElementById('liveTranscriptText');
+
+      recognition.onstart = () => {
+        isRecording = true;
+        micBtn.classList.add('mic-recording');
+        micText.textContent = 'Stop Speaking';
+        waveBanner.classList.remove('hidden');
+        transcriptEl.textContent = 'Listening to your voice...';
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript + ' ';
+        }
+        const clean = transcript.trim();
+        if (clean) {
+          transcriptEl.textContent = `"${clean}"`;
+          transcriptEl.classList.remove('italic');
+          evaluateSpokenDescription(clean);
+        }
+      };
+
+      recognition.onerror = () => {
+        stopMicUI();
+        document.getElementById('noMicPanel').classList.remove('hidden');
+        showToast('🎙️ Mic blocked or noisy — use the No-Mic Alternative box!');
+      };
+
+      recognition.onend = () => stopMicUI();
+      recognition.start();
+    }
+
+    function stopMicUI() {
+      isRecording = false;
+      document.getElementById('micActionBtn').classList.remove('mic-recording');
+      document.getElementById('micActionText').textContent = 'Start Speaking';
+      document.getElementById('liveWaveBanner').classList.add('hidden');
+    }
+
+    function submitManualSpeech() {
+      const text = document.getElementById('manualSpeechBox').value.trim();
+      if (!text) {
+        showToast('⚠️ Please type your English description first!');
+        return;
+      }
+      const el = document.getElementById('liveTranscriptText');
+      el.textContent = `"${text}"`;
+      el.classList.remove('italic');
+      evaluateSpokenDescription(text);
+    }
+
+    function runDemoSpeech() {
+      const sample = missionsData[currentMissionIdx].sampleSpeech;
+      const el = document.getElementById('liveTranscriptText');
+      el.textContent = `"${sample}"`;
+      el.classList.remove('italic');
+      evaluateSpokenDescription(sample);
+    }
+
+    function resetCurrentMissionSpeech() {
+      if (isRecording && recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      stopMicUI();
+      const el = document.getElementById('liveTranscriptText');
+      el.textContent = `"Click 'Start Speaking' and describe the card using is, has, is wearing, or is made of..."`;
+      el.classList.add('italic');
+      document.getElementById('clueChecklistPills').innerHTML = '';
+      document.getElementById('strictFeedbackBox').classList.add('hidden');
+      document.getElementById('manualSpeechBox').value = '';
+      updateSparkMeter(0);
+    }
+
+    function updateSparkMeter(percent) {
+      document.getElementById('sparkPercentLabel').textContent = `${percent}%`;
+      document.getElementById('sparkProgressBar').style.width = `${percent}%`;
+    }
+
+    // Strict Semantic & Keyword Validation
+    function evaluateSpokenDescription(rawText) {
+      const text = rawText.toLowerCase();
+      const m = missionsData[currentMissionIdx];
+
+      // 1. Detect contradictory / wrong attributes
+      const wrongWords = m.forbiddenWords.filter(w => new RegExp(`\\b${w}\\b`, 'i').test(text));
+
+      // 2. Match target clues
+      let matchedCount = 0;
+      const missingClues = [];
+      const pillsHtml = m.keywords.map(kw => {
+        const isHit = kw.match.some(token => new RegExp(`\\b${token}`, 'i').test(text));
+        if (isHit) {
+          matchedCount++;
+          return `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-[11px] font-bold">✓ ${kw.en}</span>`;
+        } else {
+          missingClues.push(kw.en);
+          return `<span class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-600 text-slate-400 text-[11px] font-semibold">○ ${kw.en}</span>`;
+        }
+      }).join('');
+
+      document.getElementById('clueChecklistPills').innerHTML = pillsHtml;
+
+      const fbBox = document.getElementById('strictFeedbackBox');
+      fbBox.classList.remove('hidden', 'bg-rose-500/20', 'border-rose-400', 'text-rose-100', 'bg-amber-500/20', 'border-amber-400', 'text-amber-100', 'bg-emerald-500/20', 'border-emerald-400', 'text-emerald-100');
+      fbBox.classList.add('border');
+
+      if (wrongWords.length > 0) {
+        const pct = Math.max(15, matchedCount * 20);
+        updateSparkMeter(pct);
+        missionStars[currentMissionIdx] = Math.max(missionStars[currentMissionIdx], 1);
+        fbBox.classList.add('bg-rose-500/20', 'border-rose-400', 'text-rose-100');
+        fbBox.innerHTML = `
+          <p class="font-extrabold text-rose-300 mb-1">⚠️ Needs Correction (Kurang Tepat) • ★☆☆</p>
+          <p>You mentioned <strong>"${wrongWords.join(', ')}"</strong> which does NOT match the card! Check the 4 clues on the left and speak again.</p>
+        `;
+      } else if (matchedCount >= 3) {
+        updateSparkMeter(100);
+        missionStars[currentMissionIdx] = 3;
+        completedMissions[currentMissionIdx] = true;
+        updateGlobalSparkCounters();
+        fbBox.classList.add('bg-emerald-500/20', 'border-emerald-400', 'text-emerald-100');
+        fbBox.innerHTML = `
+          <p class="font-extrabold text-emerald-300 mb-1">⚡ Mission Sparked! (100% Power) • ★★★</p>
+          <p>Fantastic speaking! You clearly described <strong>${matchedCount}/4 key details</strong> in English. Click <strong>Next Mission</strong> to continue!</p>
+        `;
+        launchConfetti();
+      } else if (matchedCount >= 1) {
+        const pct = matchedCount * 25;
+        updateSparkMeter(pct);
+        missionStars[currentMissionIdx] = Math.max(missionStars[currentMissionIdx], 2);
+        document.getElementById('aiPartnerPromptEn').textContent = m.followUpEn;
+        fbBox.classList.add('bg-amber-500/20', 'border-amber-400', 'text-amber-100');
+        fbBox.innerHTML = `
+          <p class="font-extrabold text-amber-300 mb-1">⚡ Good Start! (${pct}% Spark Power) • ★★☆</p>
+          <p>You mentioned ${matchedCount}/4 details. Keep speaking and add: <strong>${missingClues.join(', ')}</strong>!</p>
+        `;
+      } else {
+        updateSparkMeter(0);
+        fbBox.classList.add('bg-rose-500/20', 'border-rose-400', 'text-rose-100');
+        fbBox.innerHTML = `
+          <p class="font-extrabold text-rose-300 mb-1">❌ No Target Clues Detected • ☆☆☆</p>
+          <p>Try describing the picture using the clues on the left: <strong>${missingClues.join(', ')}</strong>.</p>
+        `;
+      }
+    }
+
+    function updateGlobalSparkCounters() {
+      const done = completedMissions.filter(Boolean).length;
+      document.getElementById('headerSparkCount').textContent = done;
+      document.getElementById('arenaCompletedCount').textContent = `${done} / 4`;
+
+      const baseLabels = ['🎒 1. Lost & Found', '🌟 2. Talent Scout', '⏱️ 3. 45s Spark Combo', '🎁 4. Mystery Box'];
+      const activeTab = document.querySelector(`.mission-tab[data-mission="${currentMissionIdx}"]`);
+      if (activeTab && completedMissions[currentMissionIdx]) {
+        activeTab.textContent = baseLabels[currentMissionIdx] + ' ✓';
+      }
+    }
+
+    function nextMission() {
+      const nextIdx = (currentMissionIdx + 1) % missionsData.length;
+      loadMission(nextIdx);
+    }
+
+    // ---------------------------------------------------------
+    // 11. FEEDBACK & STUDENT REFLECTION
+    // ---------------------------------------------------------
+    function updateFeedbackDashboard() {
+      const done = completedMissions.filter(Boolean).length;
+      const stars = missionStars.reduce((a, b) => a + b, 0);
+
+      document.getElementById('finalGuidedStat').textContent = `${guidedScore}/4`;
+      document.getElementById('finalMissionsStat').textContent = `${done}/4`;
+      document.getElementById('finalStarsStat').textContent = `${stars}/12`;
+
+      const rank = document.getElementById('sparkRankHeading');
+      const card = document.getElementById('overallFeedbackCard');
+
+      if (done === 4 && stars >= 10) {
+        rank.textContent = 'Super Spark Communicator 🌟';
+        card.innerHTML = `<strong>Outstanding Performance!</strong> You scored ${guidedScore}/4 in Guided Practice, completed all 4/4 speaking missions, and earned ${stars}/12 Speaking Stars. You can describe people and things confidently without reading full scripts!`;
+      } else if (done >= 2 || guidedScore >= 3) {
+        rank.textContent = 'Active English Explorer ⚡';
+        card.innerHTML = `<strong>Great Progress!</strong> You completed ${done}/4 speaking missions (${stars}/12 Speaking Stars). Keep practicing full sentences using <em>is, has, is wearing,</em> and <em>is made of</em>.`;
+      } else {
+        rank.textContent = 'Rising English Speaker 🚀';
+        card.innerHTML = `You have completed ${guidedScore}/4 Guided Practice items and ${done}/4 Speaking Missions. Visit <strong>Practice &amp; Arena</strong> to spark all 4 missions!`;
+      }
+    }
+
+    function selectMood(btn, label) {
+      selectedMood = label;
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('border-indigo-600', 'bg-indigo-50'));
+      btn.classList.add('border-indigo-600', 'bg-indigo-50');
+    }
+
+    function submitStudentReflection() {
+      const name = document.getElementById('studentNameInput').value.trim() || 'Student (Grade VIII)';
+      const feature = document.getElementById('helpfulFeatureInput').value;
+      const comment = document.getElementById('studentCommentInput').value.trim() || 'Speak & Spark made speaking English fun and easy to follow!';
+      const receipt = document.getElementById('reflectionReceipt');
+
+      receipt.classList.remove('hidden');
+      receipt.innerHTML = `
+        <strong>✅ Reflection Recorded for ${name}!</strong><br/>
+        • Confidence Level: <strong>${selectedMood}</strong><br/>
+        • Most Helpful Feature: <strong>${feature}</strong><br/>
+        • Student Note: <em>"${comment}"</em>
+      `;
+      showToast('🎉 Thank you! Your reflection has been saved.');
+      launchConfetti();
+    }
+
+    function copyTeacherReport() {
+      const name = document.getElementById('studentNameInput').value.trim() || 'Student (Grade VIII)';
+      const done = completedMissions.filter(Boolean).length;
+      const stars = missionStars.reduce((a, b) => a + b, 0);
+      const feature = document.getElementById('helpfulFeatureInput').value;
+      const comment = document.getElementById('studentCommentInput').value.trim() || '-';
+
+      const report = [
+        '=== SPEAK & SPARK (GRADE VIII / FASE D) REPORT ===',
+        `Student: ${name}`,
+        `Guided Practice: ${guidedScore}/4`,
+        `Speaking Missions Completed: ${done}/4`,
+        `Speaking Stars: ${stars}/12`,
+        `Confidence Level: ${selectedMood}`,
+        `Most Helpful Feature: ${feature}`,
+        `Reflection: ${comment}`
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = report;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('📋 Teacher report copied to clipboard!');
+    }
+
+    // ---------------------------------------------------------
+    // 12. INITIALIZATION
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderVocabCards('all');
+      document.getElementById('examplePersonSvg').innerHTML = getIllustrationSVG('person_teen_girl');
+      document.getElementById('exampleThingSvg').innerHTML = getIllustrationSVG('thing_smartwatch');
+      document.getElementById('guidedPersonSvg').innerHTML = getIllustrationSVG('person_adult_man');
+      document.getElementById('guidedThingSvg').innerHTML = getIllustrationSVG('thing_backpack');
+      loadMission(0);
+    });
+  </script>
+</body>
+</html>
